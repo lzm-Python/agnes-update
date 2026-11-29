@@ -652,7 +652,7 @@ var IMG_MODEL=ENGINES.pavo.img;
 var VID_MODEL=ENGINES.pavo.vid;
 var TXT_MODEL=ENGINES.pavo.txt;
 
-var APP_VER='4.8',APP_CODE=35;
+var APP_VER='4.8.5',APP_CODE=36;
 
 // ===== 自动更新源（内置，统一国内直链）=====
 var UPD_SRC=[
@@ -1520,7 +1520,10 @@ function imgOnce(p,nr){
       });
     }
     return go(en.proto==='pavo'?imgSizeParam():imgSizeParam());
-  },function(id){$('ist').textContent='换 '+ENGINES[id].n+' 再试一次…'});
+  },function(id){
+    curE.img=id;try{localStorage.setItem('agnes_eng_img',id)}catch(e){}
+    $('ist').textContent='换 '+ENGINES[id].n+' 再试一次…';
+  });
 }
 function showCands(urls){
   var box=$('icands');if(!box)return;
@@ -1568,12 +1571,15 @@ function genImage(){
       else{err('ierr','没拿到图片，换个说法再试')}
       return;
     }
-    prog('ibar',100);$('ist').textContent='完成 · 拿到 '+urls.length+'/'+n+' 张';
+    prog('ibar',100);
+    var used=curE.img;
+    $('ist').textContent='完成 · 拿到 '+urls.length+'/'+n+' 张'+(ENGINES[used]?' · '+ENGINES[used].n:'');
     curImg={url:urls[0],prompt:p,ts:Date.now()};
     $('iimg').src=urls[0];$('iout').classList.remove('hide');
     showCands(urls);
     var t0=Date.now();
     urls.forEach(function(u,k){addImgHist({url:u,prompt:p,ts:t0+k})});
+    var sd=$('side');if(sd&&sd.classList.contains('open'))renderSide();
     tip(urls.length>1?('出了 '+urls.length+' 张，点小图换主图'):'图片已生成');
   });
 }
@@ -1648,10 +1654,17 @@ function renderVidHist(){renderHist('vid')}
 
 // ===== 视频 =====
 function taskLoad(){var a=[];try{a=JSON.parse(localStorage.getItem('agnes_tasks')||'[]')}catch(e){}return a}
-function taskSave(a){try{localStorage.setItem('agnes_tasks',JSON.stringify(a.slice(-20)))}catch(e){}renderSide()}
+function taskSave(a){try{localStorage.setItem('agnes_tasks',JSON.stringify(a.slice(-20)))}catch(e){}
+  var sd=$('side');if(sd&&sd.classList.contains('open'))renderSide()}
 function taskAdd(t){var a=taskLoad();a.push(t);taskSave(a)}
 function taskFail(id){var a=taskLoad();a.forEach(function(t){if(t.id===id){t.status='fail';t.end=Date.now()}});taskSave(a)}
 function taskDrop(ts){var a=taskLoad().filter(function(t){return t.ts!==ts});taskSave(a)}
+function taskProgress(id,p){
+  var a=taskLoad();
+  a.forEach(function(t){if(t.id===id)t.p=p});
+  try{localStorage.setItem('agnes_tasks',JSON.stringify(a.slice(-20)))}catch(e){}
+  var box=$('sdTasks');if(box&&$('side').classList.contains('open'))renderSide();
+}
 function taskDone(id,url){
   var a=taskLoad();
   a.forEach(function(t){if(t.id===id){t.status='done';t.url=url;t.end=Date.now()}});
@@ -1698,7 +1711,10 @@ function genVideo(){
     return fetch(vidSubmitURL(id),{method:'POST',headers:{'Authorization':'Bearer '+engKeyOf(id),'Content-Type':'application/json'},
       body:JSON.stringify(b)})
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,code:r.status,j:j}})});
-  },function(id){$('vst').textContent='这家排队满，换 '+ENGINES[id].n+'…'})
+  },function(id){
+    curE.vid=id;try{localStorage.setItem('agnes_eng_vid',id)}catch(e){}
+    $('vst').textContent='这家排队满，换 '+ENGINES[id].n+'…';
+  })
   .then(function(res){
     if(!res.ok){
       busy.vid=false;$('vgo').disabled=false;$('vgo').textContent='生成视频';prog('vbar',0);
@@ -1751,6 +1767,7 @@ function pollVideo(vid){
       var j=res.j;
       var p=typeof j.progress==='number'?j.progress:0;
       prog('vbar',p);
+      try{taskProgress(String(vid),p)}catch(e){}
       $('vst').innerHTML='状态 <b>'+j.status+'</b> · '+p+'%';
       if(j.status==='completed'){
         stopPoll();prog('vbar',100);$('vst').textContent='完成';
@@ -1786,6 +1803,7 @@ function pollAsync(id){
       if(res.code>=400){done(short(res.code,res.j));return}
       var j=res.j,st=j.task_status||'';
       prog('vbar',st==='SUCCESS'?100:45);
+      try{taskProgress(String(id),st==='SUCCESS'?100:45)}catch(e){}
       $('vst').innerHTML='状态 <b>'+st+'</b>';
       if(st==='SUCCESS'){
         var vr=(j.video_result&&j.video_result[0])||{};
@@ -1909,7 +1927,8 @@ function renderSide(){
     ta.sort(function(a,b){return b.ts-a.ts}).forEach(function(t){
       var lab=t.status==='running'?'生成中':(t.status==='done'?'已完成':'失败');
       th+='<div class="sdtask" onclick="sideOpenTask('+t.ts+')"><b>'+String(t.prompt||'').slice(0,20)+'</b>'
-        +'<i>'+t.eng+' · '+lab+'</i>'+(t.status==='running'?'<div class="sdbar"><u></u></div>':'')+'</div>';
+        +'<i>'+t.eng+' · '+lab+(t.status==='running'&&t.p?' · '+t.p+'%':'')+'</i>'
+        +(t.status==='running'?'<div class="sdbar"><u style="width:'+(t.p||8)+'%"></u></div>':'')+'</div>';
     });
   }
   // 历史
@@ -1969,6 +1988,7 @@ applyTheme(localStorage.getItem('agnes_theme')||'light');syncThemeChips();
 ['img','vid','script'].forEach(renderRefs);
 renderImgHist();renderVidHist();
 $('vernow').textContent=APP_VER+'（'+APP_CODE+'）';
+$('sdver').textContent=APP_VER;
 $('realtog').textContent=realOn()?'开':'关';
 renderEngineChips();
 renderEngines();
