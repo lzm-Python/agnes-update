@@ -1,6 +1,6 @@
 {
- "versionCode": 36,
- "versionName": "4.8.5",
+ "versionCode": 37,
+ "versionName": "4.9",
  "url": "https://github.com/lzm-Python/agnes-update/releases/latest/download/AgnesVideo.apk",
- "note": "4.8.5：任务进度真实百分比、结果标注所用引擎、兜底换家记住选择、侧栏实时刷新、导航高亮与版本显示修正"
+ "note": "修掉失效的旧 Key 保存、开发者模式提示、异步视频假进度、侧栏任务不实时刷新四处问题"
 }
