@@ -1,1 +1,6 @@
-{ "versionCode": 1, "versionName": "1.0", "tag": "pc-v1.0", "note": "电脑版首发" }
+{
+ "versionCode": 4,
+ "versionName": "4.0",
+ "tag": "pc-v4.0",
+ "note": "随安卓 4.9 同步"
+}
