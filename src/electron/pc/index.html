@@ -652,7 +652,7 @@ var IMG_MODEL=ENGINES.pavo.img;
 var VID_MODEL=ENGINES.pavo.vid;
 var TXT_MODEL=ENGINES.pavo.txt;
 
-var APP_VER='4.8.5',APP_CODE=36;
+var APP_VER='4.9',APP_CODE=37;
 
 // ===== 自动更新源（内置，统一国内直链）=====
 var UPD_SRC=[
@@ -1252,23 +1252,11 @@ function testEng(id){
     else st.textContent='返回 '+r.status+'，'+ms+' ms';
   }).catch(function(){st.textContent='连不上，检查网络'});
 }
-function saveKeyGLM(){
-  var el=$('keyglm');if(!el){tip('用引擎管理里的输入框');return}
-  var k=(el.value||'').trim();
-  try{localStorage.setItem('agnes_key_glm',k)}catch(e){}
-  tip(k?'智谱 Key 已保存':'已清空智谱 Key');
-}
 function setEngImg(v){
   if(!ENGINES[v])return;
   curE.img=v;
   try{localStorage.setItem('agnes_eng_img',v)}catch(e){}
   tip('出图改用 '+ENGINES[v].n);
-}
-function saveKeyDS(){
-  var el=$('keyds');if(!el){tip('用引擎管理里的输入框');return}
-  var k=(el.value||'').trim();
-  try{localStorage.setItem('agnes_key_ds',k)}catch(e){}
-  tip(k?'DeepSeek Key 已保存':'已清空 DeepSeek Key');
 }
 function setEngTxt(v){
   if(!ENGINES[v])return;
@@ -1389,7 +1377,7 @@ function syncPull(){
     tip('同步完成');
   }).catch(function(){syncSt('连不上 GitHub，检查网络')});
 }
-function devMode(){tip('开发者模式暂未开放，后面版本推')}
+function devMode(){tip('安卓版不提供开发者模式，Windows 版才有')}
 
 // ===== 更新检查（3.8.0 起自动）=====
 function openLink(u){
@@ -1663,7 +1651,7 @@ function taskProgress(id,p){
   var a=taskLoad();
   a.forEach(function(t){if(t.id===id)t.p=p});
   try{localStorage.setItem('agnes_tasks',JSON.stringify(a.slice(-20)))}catch(e){}
-  var box=$('sdTasks');if(box&&$('side').classList.contains('open'))renderSide();
+  if($('side')&&$('side').classList.contains('open'))renderSide();
 }
 function taskDone(id,url){
   var a=taskLoad();
@@ -1802,8 +1790,10 @@ function pollAsync(id){
       if(vKill)return;
       if(res.code>=400){done(short(res.code,res.j));return}
       var j=res.j,st=j.task_status||'';
-      prog('vbar',st==='SUCCESS'?100:45);
-      try{taskProgress(String(id),st==='SUCCESS'?100:45)}catch(e){}
+      // 非 pavo 拿不到真实百分比：按轮询次数估算，最多爬到 92%，成功才到 100
+      var pct = st==='SUCCESS' ? 100 : Math.min(92, 8 + n*6);
+      prog('vbar',pct);
+      try{taskProgress(String(id),pct)}catch(e){}
       $('vst').innerHTML='状态 <b>'+st+'</b>';
       if(st==='SUCCESS'){
         var vr=(j.video_result&&j.video_result[0])||{};
@@ -1907,8 +1897,18 @@ function toScript(){
 
 
 // ===== 4.8 侧栏 / 历史 =====
-function openSide(){renderSide();$('side').classList.add('open')}
-function closeSide(){var d=$('side');if(d)d.classList.remove('open')}
+var sideTimer=null;
+function openSide(){
+  renderSide();$('side').classList.add('open');
+  if(sideTimer)clearInterval(sideTimer);
+  sideTimer=setInterval(function(){
+    if($('side')&&$('side').classList.contains('open'))renderSide();
+  },1000);
+}
+function closeSide(){
+  var d=$('side');if(d)d.classList.remove('open');
+  if(sideTimer){clearInterval(sideTimer);sideTimer=null}
+}
 function sideAgo(ts){
   var d=new Date(ts),now=new Date();
   var t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
