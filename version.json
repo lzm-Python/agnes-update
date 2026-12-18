@@ -1,6 +1,6 @@
 {
- "versionCode": 37,
- "versionName": "4.9",
+ "versionCode": 40,
+ "versionName": "5.0",
  "url": "https://github.com/lzm-Python/agnes-update/releases/latest/download/AgnesVideo.apk",
- "note": "修掉失效的旧 Key 保存、开发者模式提示、异步视频假进度、侧栏任务不实时刷新四处问题"
+ "note": "界面换成作品墙：生成的东西按时间铺成网格，点开能看大图、重做、存模板；历史改成存本机，链接过期不再裂图；提示词能自己存模板；后台失败的任务点一下就把原提示词填回来重跑"
 }
