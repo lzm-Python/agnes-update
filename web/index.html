@@ -541,6 +541,7 @@ background:transparent;border:0;padding:8px 2px;font-family:inherit}
     <div class="psub">每家 Key 各存各的，不填不影响别家；模型名留空即用内置</div>
 
     <div class="card">
+      <div style="font-size:12px;line-height:1.6;color:#8A93A3;margin:0 0 8px">没存过选择时，默认用已填了 Key 的第一家（智谱 → 硅基 → 火山 → 百炼 → Kimi → DeepSeek），Pavo 排在最后；Pavo 网关繁忙会自动退避重试，再不行就换下一家并把选择记下来。</div>
       <label style="margin-top:0">Pavo API Key（只存本机）</label>
       <input id="keyinput" type="password" placeholder="sk-..." autocomplete="off">
       <button class="btn ghost" onclick="saveKey()">保存 Key</button>
@@ -860,7 +861,7 @@ var IMG_MODEL=ENGINES.pavo.img;
 var VID_MODEL=ENGINES.pavo.vid;
 var TXT_MODEL=ENGINES.pavo.txt;
 
-var APP_VER='5.1',APP_CODE=41;
+var APP_VER='5.2',APP_CODE=42;
 
 // ===== 自动更新源（内置，统一国内直链）=====
 var UPD_SRC=[
@@ -891,14 +892,23 @@ function vidURL(){var e=engOf('vid');return e.base+(e.proto==='pavo'?'/v1/videos
 function imgSizeParam(){
   var e=engOf('img');
   if(e.proto==='pavo')return imgSize;
-  var m={'1:1':'1024x1024','3:4':'864x1152','9:16':'720x1440','16:9':'1440x720'};
+  var m={'1:1':'1024x1024','3:4':'864x1152','9:16':'720x1440','16:9':'1440x720','4:3':'1152x864'};
   return m[imgRatio]||'1024x1024';
 }
-function vidSizeParam(){
-  var e=engOf('vid');
+var ZVID_SIZE={'1:1':'1024x1024','4:3':'1280x960','3:4':'960x1280','16:9':'1920x1080','9:16':'1080x1920','21:9':'2048x1080'};
+function vidSizeFor(id){
+  var e=ENGINES[id]||engOf('vid');
+  var r=($('vratio')&&$('vratio').value)||'16:9';
   if(e.proto==='pavo')return '720P';
+  if(id==='zhipu')return ZVID_SIZE[r]||'1920x1080';
   var m={'9:16':'720x1280','16:9':'1280x720','1:1':'1024x1024','4:3':'1280x720','3:4':'720x1280','21:9':'1280x720'};
-  return m[$('vratio').value]||'1280x720';
+  return m[r]||'1280x720';
+}
+function vidSizeParam(){return vidSizeFor(curE.vid)}
+function toApiImg(u){
+  if(!u)return '';
+  var m=/^data:image\/[a-z]+;base64,(.*)$/i.exec(u);
+  return m?m[1]:u;
 }
 function vidPollURL(vid){var e=engOf('vid');return e.base+'/agnesapi?video_id='+encodeURIComponent(vid)+'&model_name='+encodeURIComponent(e.vid)}
 function tip(m){var t=$('toast');t.textContent=m;t.className='toast show';setTimeout(function(){t.className='toast'},1800)}
@@ -925,6 +935,12 @@ function short(code,j){
   else if(code>=500)s='服务器忙，稍后再试';
   else s='生成失败，稍后再试';
   var m=apiMsg(j);
+  var zc=(j&&(j.error&&(j.error.code||j.error.status)||j.code))||0;
+  if(/^[0-9]+$/.test(String(zc))&&ENGINES[curE.img]&&ENGINES[curE.img].proto!=='pavo'){
+    if(zc==='1301'||zc==='1302')s='智谱判定这张图或提示词不合规，换张参考图或改说法';
+    else if(zc==='1303'||zc==='1304')s='智谱并发或频率到顶了，等十几秒再试';
+    else if(zc==='1305'||zc==='1306')s='智谱那边排队满了，稍后再试或换引擎';
+  }
   if(m)s+='｜'+m.slice(0,60);
   return s;
 }
@@ -1297,19 +1313,37 @@ function retryable(code,msg){
   return /queue|busy|overload|速率|频繁|队列|排队|限流|temporar|capacity/i.test(msg||'');
 }
 function apiMsgOf(j){try{return apiMsg(j)}catch(e){return ''}}
+function busyMsg(kind,id,msg){
+  var box=$(kind==='vid'?'vst':'ist');
+  if(!box)return;
+  box.textContent=(ENGINES[id]?ENGINES[id].n:id)+' 繁忙'+(msg?'（'+String(msg).slice(0,18)+'）':'')+'，重试中…';
+}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function tryReq(kind,build,onSwitch){
-  var list=engListFor(kind),i=0;
+  var list=engListFor(kind),i=0,TRIES=3;
   function go(){
     if(i>=list.length)return Promise.reject({code:0,j:{error:{message:'没有可用的 '+(ENGCN[kind]||kind)+' 引擎 Key'}}});
-    var id=list[i++];
+    var id=list[i++],tryN=0;
     if(i>1&&onSwitch)try{onSwitch(id)}catch(e){}
-    return build(id).then(function(r){
-      if(!r.ok&&i<list.length&&retryable(r.code,apiMsgOf(r.j)))return go();
-      return r;
-    }).catch(function(e){
-      if(i<list.length)return go();
-      throw e;
-    });
+    function once(){
+      tryN++;
+      return build(id).then(function(r){
+        var m=apiMsgOf(r.j);
+        var soft=r.ok&&m&&/繁忙|busy|queue|排队|overload|限流|temporar/i.test(m);
+        if(soft&&tryN<TRIES){busyMsg(kind,id,m);return wait(tryN===1?900:2600).then(once)}
+        if(!r.ok&&retryable(r.code,m)&&(tryN<TRIES||i<list.length)){
+          if(tryN<TRIES){busyMsg(kind,id,m);return wait(tryN===1?900:2600).then(once)}
+          return go();
+        }
+        return r;
+      }).catch(function(e){
+        var m=(e&&e.j&&apiMsgOf(e.j))||'';
+        if(tryN<TRIES&&retryable((e&&e.code)||0,m)){busyMsg(kind,id,m);return wait(tryN===1?900:2600).then(once)}
+        if(i<list.length)return go();
+        throw e;
+      });
+    }
+    return once();
   }
   return go();
 }
@@ -1712,7 +1746,7 @@ function imgOnce(p,nr){
       .then(function(res){
         if(!res.ok){
           var m=apiMsgOf(res.j);
-          if(en.proto!=='pavo'&&size!=='1024x1024'&&/size/i.test(m)){return go('1024x1024')}
+          if(en.proto!=='pavo'&&size!=='1024x1024'&&/size|resolution|分辨率|尺寸/i.test(m)){return go('1024x1024')}
           var e=new Error('api');e.code=res.code;e.j=res.j;throw e;
         }
         var d=(res.j.data&&res.j.data[0])||res.j;
@@ -1884,7 +1918,12 @@ function bodyFor(id,rawP){
     b.audios=checklist('vaudios');
   }
   if(en.proto!=='pavo'){
-    b={model:modelOf(id,'vid'),prompt:withReal(rawP,REAL_VID),size:vidSizeParam(),with_audio:false,quality:'quality'};
+    var pv=withReal(rawP,REAL_VID);if(pv.length>480)pv=pv.slice(0,479)+'…';
+    b={model:modelOf(id,'vid'),prompt:pv,size:vidSizeFor(id),with_audio:false,quality:'quality'};
+    var one='';
+    if(vMode==='keyframe')one=q('vfirst')||refs.vid[0]||q('vlast')||refs.vid[1]||'';
+    else if(vMode==='reference')one=checklist('vimages')[0]||refs.vid[0]||'';
+    if(one)b.image_url=toApiImg(one);
   }
   return b;
 }
@@ -1909,10 +1948,21 @@ function genVideo(){
   var used='';
   tryReq('vid',function(id){
     used=id;
+    function send(b){
+      return fetch(vidSubmitURL(id),{method:'POST',headers:{'Authorization':'Bearer '+engKeyOf(id),'Content-Type':'application/json'},
+        body:JSON.stringify(b)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,code:r.status,j:j}})});
+    }
     var b=bodyFor(id,rawP);
-    return fetch(vidSubmitURL(id),{method:'POST',headers:{'Authorization':'Bearer '+engKeyOf(id),'Content-Type':'application/json'},
-      body:JSON.stringify(b)})
-    .then(function(r){return r.json().then(function(j){return {ok:r.ok,code:r.status,j:j}})});
+    return send(b).then(function(res){
+      if(res.ok)return res;
+      var m=apiMsgOf(res.j);
+      if(ENGINES[id].proto!=='pavo'&&b.size!=='1024x1024'&&/size|resolution|分辨率|尺寸/i.test(m)){
+        var b2=bodyFor(id,rawP);b2.size='1024x1024';
+        return send(b2);
+      }
+      return res;
+    });
   },function(id){
     curE.vid=id;try{localStorage.setItem('agnes_eng_vid',id)}catch(e){}
     $('vst').textContent='这家排队满，换 '+ENGINES[id].n+'…';
@@ -2192,12 +2242,19 @@ function resumeAll(){
 }
 
 // ===== 初始化 =====
-curE.txt=localStorage.getItem('agnes_eng_txt')||'pavo';
-if(!ENGINES[curE.txt])curE.txt='pavo';
-curE.img=localStorage.getItem('agnes_eng_img')||'pavo';
-if(!ENGINES[curE.img])curE.img='pavo';
-curE.vid=localStorage.getItem('agnes_eng_vid')||'pavo';
-if(!ENGINES[curE.vid])curE.vid='pavo';
+var ENG_ORDER=['zhipu','siliconflow','ark','bailian','kimi','deepseek','openrouter','groq','pavo'];
+function pickDefEng(kind){
+  var saved=localStorage.getItem('agnes_eng_'+kind);
+  if(saved&&ENGINES[saved])return saved;
+  for(var i=0;i<ENG_ORDER.length;i++){
+    var id=ENG_ORDER[i];
+    if(ENGINES[id].cap.indexOf(kind)>=0&&engKeyOf(id))return id;
+  }
+  return 'pavo';
+}
+curE.txt=pickDefEng('txt');
+curE.img=pickDefEng('img');
+curE.vid=pickDefEng('vid');
 applyTheme(localStorage.getItem('agnes_theme')||'light');syncThemeChips();
 ['img','vid','script'].forEach(renderRefs);
 renderImgHist();renderVidHist();
