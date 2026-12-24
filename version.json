@@ -1,6 +1,6 @@
 {
- "versionCode": 41,
- "versionName": "5.1",
- "url": "https://github.com/lzm-Python/agnes-update/releases/download/v5.1/AgnesVideo.apk",
- "note": "作品墙大补：搜索框能搜提示词和日期、多选批量导出与删除、本机与云端容量提示；历史跨设备同步（本机路径不带过去，换设备不裂图）；电脑版补上剪辑与去水印（Windows 64 位内置 ffmpeg，多段拼接、框选去水印、进度条、产物直接落视频文件夹）；网页版界面与 5.x 对齐"
+ "versionCode": 42,
+ "versionName": "5.2",
+ "url": "https://github.com/lzm-Python/agnes-update/releases/download/v5.2/AgnesVideo.apk",
+ "note": "只修引擎对接：智谱视频尺寸改按官方枚举（9:16→1080x1920、16:9→1920x1080、4:3→1280x960、3:4→960x1280、21:9→2048x1080、1:1→1024x1024），被拒自动降到 1024x1024 重发；图片补上 4:3；图生视频与首尾帧真正带上 image_url（本机图自动转裸 base64，公网链接原样传）；智谱的合规/并发/排队错误码翻成人话；Pavo 繁忙先退避重试三次再换家；默认引擎不再硬绑 Pavo，按已填 Key 挑一家，Pavo 垫底"
 }
