@@ -364,6 +364,61 @@ background:transparent;border:0;padding:8px 2px;font-family:inherit}
 .advtog .ic{width:12px;height:12px;stroke:var(--dim2);transition:transform .2s}
 .advtog.op .ic{transform:rotate(90deg)}
 
+
+/* ===== 5.1 作品墙：搜索 / 多选 / 容量 ===== */
+.wsearch{display:flex;align-items:center;gap:7px;margin:0 2px 9px}
+.wsearch input{flex:1;height:34px;padding:0 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--field);font-size:12.5px;color:var(--txt);outline:none}
+.wsearch input:focus{border-color:var(--mint)}
+.wselb{height:34px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:transparent;
+  font-size:12px;color:var(--dim);white-space:nowrap}
+.wselb.on{background:var(--mintSoft);border-color:var(--mint);color:var(--mint2)}
+.wcaprow{display:flex;gap:10px;flex-wrap:wrap;margin:0 2px 10px;font-size:11px;color:var(--dim2)}
+.wcaprow i{font-style:normal;color:var(--dim)}
+.wselbar{position:fixed;left:0;right:0;bottom:0;z-index:92;display:none;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  background:var(--card);border-top:1px solid var(--line)}
+.wselbar.on{display:flex}
+.wselbar .wbtn{flex:1;text-align:center}
+.wcheck{position:absolute;right:7px;top:7px;width:20px;height:20px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);z-index:2}
+.wcard.sel .wcheck{background:var(--mint);border-color:var(--mint)}
+.wcard.sel .wcheck:after{content:"";position:absolute;left:6px;top:3px;width:5px;height:9px;
+  border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(42deg)}
+.wcard.sel{outline:2px solid var(--mint);outline-offset:-2px}
+
+/* ===== 5.1 剪辑台 / 去水印 ===== */
+#clip{position:fixed;inset:0;z-index:96;display:none;background:rgba(8,12,11,.62);backdrop-filter:blur(6px)}
+#clip.on{display:flex;align-items:center;justify-content:center;padding:18px}
+.clbox{width:min(760px,96vw);max-height:94vh;overflow:auto;background:var(--card);border-radius:20px;
+  border:1px solid var(--line);box-shadow:0 26px 70px rgba(0,0,0,.34)}
+.cltop{display:flex;align-items:center;gap:10px;padding:15px 17px 11px;position:sticky;top:0;background:var(--card);z-index:2}
+.cltop h3{font-size:14px;font-weight:600;margin:0;flex:1}
+.cltabs{display:flex;gap:5px;padding:0 17px 12px}
+.cltab{padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:12px;color:var(--dim)}
+.cltab.on{background:var(--mintSoft);border-color:var(--mint);color:var(--mint2)}
+.clprev{margin:0 17px;border-radius:14px;overflow:hidden;background:#0e1412;position:relative;user-select:none}
+.clprev video,.clprev img{width:100%;display:block;max-height:44vh;object-fit:contain;background:#0e1412}
+.clmask{position:absolute;inset:0;cursor:crosshair}
+.clrect{position:absolute;border:2px solid var(--mint);background:rgba(53,199,154,.22);display:none;pointer-events:none}
+.clrect span{position:absolute;left:0;top:-21px;font-size:10.5px;color:#fff;background:rgba(0,0,0,.55);
+  padding:2px 6px;border-radius:6px;white-space:nowrap}
+.clsec{padding:13px 17px 0}
+.clrow{display:flex;gap:9px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.clrow label{font-size:11.5px;color:var(--dim2);min-width:44px}
+.clrow input[type=number]{width:76px;height:32px;border-radius:9px;border:1px solid var(--line);
+  background:var(--field);color:var(--txt);font-size:12.5px;padding:0 8px}
+.clrow select{height:32px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--txt);font-size:12.5px}
+.clmini{padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;font-size:11.5px;color:var(--dim)}
+.clsegi{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px}
+.clsegi .hd{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim2);margin-bottom:7px}
+.clsegi .hd b{color:var(--dim);font-weight:500}
+.clbar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:11px 17px 0}
+.clbar i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.clfoot{padding:13px 17px calc(17px + env(safe-area-inset-bottom));display:flex;gap:9px;align-items:center}
+.clmsg{font-size:11.5px;color:var(--dim2);flex:1;line-height:1.5}
+.clmsg.ok{color:var(--mint2)}
+.clmsg.err{color:#e0533f}
+.clgo{margin-left:auto}
 </style>
 </head>
 <body>
@@ -672,7 +727,7 @@ background:transparent;border:0;padding:8px 2px;font-family:inherit}
     <button class="wf" data-f="fav" onclick="wFilter('fav')">收藏</button>
   </div>
 </div>
-<div class="wall" id="wallAll"></div>
+<div class="wsearch"><input id="wkw" placeholder="搜提示词、找某天做的…" autocomplete="off" oninput="wSearch(this.value)"><button class="wselb" id="wselb" onclick="wSelToggle()">多选</button></div><div class="wcaprow"><span>本机 <i id="wcLoc">0</i> 件</span><span>云端 <i id="wcCloud">0</i> 件</span><span id="wcHint">本机缓存单件上限 80MB</span></div><div class="wall" id="wallAll"></div><div class="wselbar" id="wselbar"><button class="wbtn pri" onclick="wBatch()">导出选中</button><button class="wbtn" onclick="wBatchDel()">删除选中</button><button class="wbtn" onclick="wSelAll()">全选</button><button class="wbtn" onclick="wSelToggle()">退出</button></div>
 
 <div class="wscrim" id="wscrim" onclick="wClose()"></div>
 <div class="wsheet" id="wsheet">
@@ -681,6 +736,54 @@ background:transparent;border:0;padding:8px 2px;font-family:inherit}
   <div class="wacts" id="wacts"></div>
 </div>
 
+
+<div id="clip">
+  <div class="clbox">
+    <div class="cltop">
+      <h3 id="cltitle">剪辑台</h3>
+      <button class="clmini" onclick="clipClose()">关闭</button>
+    </div>
+    <div class="cltabs">
+      <button class="cltab on" id="cltab-clip" onclick="clipTab('clip')">剪辑</button>
+      <button class="cltab" id="cltab-dw" onclick="clipTab('dw')">去水印</button>
+    </div>
+    <div class="clprev" id="clprev">
+      <div id="clmedia"></div>
+      <div class="clmask" id="clmask"></div>
+      <div class="clrect" id="clrect"><span id="clrectT"></span></div>
+    </div>
+    <div class="clsec" id="clSecClip">
+      <div class="clrow"><label>原片</label><span id="clinfo" style="font-size:11.5px;color:var(--dim2)">读取中…</span></div>
+      <div id="clsegs"></div>
+      <div class="clrow">
+        <button class="clmini" onclick="clipAddSeg()">+ 加一段</button>
+        <span style="font-size:11px;color:var(--dim2)">多段会按顺序拼起来，段与段之间的内容丢掉</span>
+      </div>
+      <div class="clrow"><label>画质</label>
+        <select id="clscale">
+          <option value="orig" selected>保持原分辨率</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="540">540p</option>
+        </select>
+      </div>
+    </div>
+    <div class="clsec hide" id="clSecDW">
+      <div class="clrow"><label>框选</label><span id="clrectV" style="font-size:11.5px;color:var(--dim2)">在画面上拖一个框，把水印圈进去</span></div>
+      <div class="clrow"><label>外扩</label>
+        <select id="clpad"><option value="0">不外扩</option><option value="4" selected>4 像素</option><option value="8">8 像素</option><option value="14">14 像素</option></select>
+        <button class="clmini" onclick="dwClear()">清除框</option></button>
+      </div>
+      <p style="font-size:11px;color:var(--dim2);margin:0 0 6px;line-height:1.6">去水印是把框里的像素用周边内容重建，纯色背景 / 静止水印干净；压在复杂背景上的会留一点痕迹，框略大一圈效果更好。</p>
+    </div>
+    <div class="clbar"><i id="clprog"></i></div>
+    <div class="clfoot">
+      <span class="clmsg" id="clmsg">选好范围再点开始</span>
+      <button class="btn ghost clmini" onclick="clipCancel()">中止</button>
+      <button class="btn clgo" id="clgo" onclick="clipGo()">开始</button>
+    </div>
+  </div>
+</div>
 <input type="file" accept="image/*" id="file-img" style="display:none">
 <input type="file" accept="image/*" id="file-vid" style="display:none">
 <input type="file" accept="image/*" id="file-script" style="display:none">
@@ -757,7 +860,7 @@ var IMG_MODEL=ENGINES.pavo.img;
 var VID_MODEL=ENGINES.pavo.vid;
 var TXT_MODEL=ENGINES.pavo.txt;
 
-var APP_VER='5.0',APP_CODE=40;
+var APP_VER='5.1',APP_CODE=41;
 
 // ===== 自动更新源（内置，统一国内直链）=====
 var UPD_SRC=[
@@ -1402,7 +1505,13 @@ function syncPack(){
     if(k.indexOf('agnes_')!==0)continue;
     if(k.indexOf('agnes_key')===0)continue;
     if(k==='agnes_sync_tok'||k==='agnes_sync_gid')continue;
-    if(k==='agnes_img'||k==='agnes_vid')deep[k]=localStorage.getItem(k);
+    if(k==='agnes_img'||k==='agnes_vid'){
+      // 只同步作品信息，本机路径不带过去，否则另一台设备会显示裂图
+      var arr=[];try{arr=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){arr=[]}
+      if(!Array.isArray(arr))arr=[];
+      arr=arr.map(function(x){var y={};for(var kk in x){if(kk!=='local')y[kk]=x[kk]}return y});
+      deep[k]=JSON.stringify(arr);
+    }
     else plain[k]=localStorage.getItem(k);
   }
   return {v:2,ver:APP_VER,ts:Date.now(),deep:deep,data:plain};
@@ -2179,36 +2288,105 @@ function allItems(){
   }catch(e){}
   return a;
 }
+var WSEL={on:false,set:{},kw:''};
+window.wSearch=function(v){
+  WSEL.kw=(v||'');
+  renderWallAll();
+};
+window.wSelToggle=function(){
+  WSEL.on=!WSEL.on;WSEL.set={};
+  $('wselb').classList.toggle('on',WSEL.on);
+  $('wselbar').classList.toggle('on',WSEL.on);
+  $('wselb').textContent=WSEL.on?'完成':'多选';
+  renderWallAll();
+};
+window.wSelAll=function(){
+  var a=allItems().filter(function(x){
+    if(WF==='img'&&x.k!=='img')return false;
+    if(WF==='vid'&&x.k!=='vid')return false;
+    if(WF==='fav'&&!x.d.fav)return false;
+    if(WSEL.kw){var q=WSEL.kw.toLowerCase();if(((x.d.prompt||'')+'').toLowerCase().indexOf(q)<0)return false}
+    return true;
+  });
+  var all=a.every(function(x){return WSEL.set[x.k+'_'+x.ts]});
+  WSEL.set={};
+  if(!all)a.forEach(function(x){WSEL.set[x.k+'_'+x.ts]=1});
+  renderWallAll();
+};
+function selList(){
+  return allItems().filter(function(x){return WSEL.set[x.k+'_'+x.ts]});
+}
+window.wBatch=function(){
+  var a=selList();
+  if(!a.length){tip('先选几件');return}
+  var urls=a.map(function(x){return {url:x.d.local||x.d.url,prompt:x.d.prompt||'',kind:x.k,ts:x.ts}});
+  if(window.agnesIPC&&agnesIPC.exportMany){
+    agnesIPC.exportMany(urls).then(function(r){
+      tip(r&&r.ok?('已导出 '+r.n+' 件到 '+r.dir):('导出失败：'+((r&&r.err)||'未知')));
+    }).catch(function(){tip('导出失败')});
+  }else{
+    urls.forEach(function(o,i){setTimeout(function(){openLink(o.url)},i*260)});
+    tip('已开始逐个下载 '+urls.length+' 件');
+  }
+};
+window.wBatchDel=function(){
+  var a=selList();
+  if(!a.length){tip('先选几件');return}
+  if(!confirm('删掉选中的 '+a.length+' 件？删了找不回来'))return;
+  a.forEach(function(x){delHist(x.k,x.d.ts)});
+  WSEL.set={};
+  renderWallAll();
+  tip('已删除 '+a.length+' 件');
+};
 window.renderWallAll=function(){
   var box=$('wallAll');if(!box)return;
   var a=allItems();
   if(WF==='img')a=a.filter(function(x){return x.k==='img'});
   if(WF==='vid')a=a.filter(function(x){return x.k==='vid'});
   if(WF==='fav')a=a.filter(function(x){return x.d.fav});
+  var kw=(WSEL.kw||'').trim().toLowerCase();
+  if(kw)a=a.filter(function(x){return (((x.d.prompt||'')+' '+(x.d.note||'')).toLowerCase()).indexOf(kw)>=0});
   a.sort(function(x,y){return y.ts-x.ts});
+  var loc=a.filter(function(x){return x.d.local}).length;
+  var el=null;
+  if(el=$('wcLoc'))el.textContent=loc;
+  if(el=$('wcCloud'))el.textContent=a.length-loc;
   var cnt=$('wcnt');if(cnt)cnt.textContent=a.length?a.length+' 件':'';
   if(!a.length){
-    box.innerHTML='<div class="wempty">还没有作品<br>在上面写一句，生成的就落在这里</div>';
+    box.innerHTML='<div class="wempty">'+(kw?'没搜到「'+esc0(kw)+'」<br>换个词试试':'还没有作品<br>在上面写一句，生成的就落在这里')+'</div>';
     return;
   }
   var cur='',h='';
   a.forEach(function(x){
     var g=agoGroup(x.ts);
     if(g!==cur){cur=g;h+='<div class="wgroup"><b>'+g+'</b></div>'}
-    var src=x.d.local||x.d.url;
+    var src=x.d.local||x.d.url||'';
+    var alt=x.d.url||x.d.local||'';
+    var onerr=' onerror="this.onerror=null;if(this.src!==\''+alt+'\')this.src=\''+alt+'\'"';
+    var sel=WSEL.on&&WSEL.set[x.k+'_'+x.ts]?' sel':'';
     var thumb;
     if(x.k==='vid'){
-      thumb='<div class="wthumb v"><img src="'+esc0(src)+'" style="width:100%;height:100%;object-fit:cover">'
+      thumb='<div class="wthumb v"><img src="'+esc0(src)+'"'+onerr+' style="width:100%;height:100%;object-fit:cover">'
         +'<div class="wplay"><i></i></div></div>';
     }else{
-      thumb='<div class="wthumb"><img src="'+esc0(src)+'" loading="lazy"></div>';
+      thumb='<div class="wthumb"><img src="'+esc0(src)+'"'+onerr+' loading="lazy"></div>';
     }
-    h+='<button class="wcard" onclick="wOpen(\''+x.k+'\','+x.ts+')">'+thumb
+    h+='<button class="wcard'+sel+'" onclick="wTap(\''+x.k+'\','+x.ts+')">'+thumb
+      +(WSEL.on?'<span class="wcheck"></span>':'')
       +'<span class="wtag">'+(x.k==='img'?'图':'视频')+'</span>'
       +(x.d.fav?'<span class="wfav"><svg class="ic s" viewBox="0 0 24 24"><path d="M12 3.3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span>':'')
       +'<div class="wcap">'+esc0((x.d.prompt||'未命名').slice(0,60))+'</div></button>';
   });
   box.innerHTML=h;
+};
+window.wTap=function(k,ts){
+  if(WSEL.on){
+    var id=k+'_'+ts;
+    if(WSEL.set[id])delete WSEL.set[id];else WSEL.set[id]=1;
+    renderWallAll();
+    return;
+  }
+  wOpen(k,ts);
 };
 window.wFilter=function(f){
   WF=f;
@@ -2237,6 +2415,7 @@ window.wOpen=function(kind,ts){
     +'<div class="wmeta">'+m.join('')+'</div>';
   $('wacts').innerHTML=
      '<button class="wbtn pri" onclick="wSave()">下载</button>'
+    +(window.agnesIPC?(kind==='vid'?'<button class="wbtn" onclick="clipOpen(\'vid\','+ts+')">剪辑</button>':'')+'<button class="wbtn" onclick="dwOpen(\''+kind+'\','+ts+')">去水印</button>':'')
     +'<button class="wbtn" onclick="wRedo()">重做</button>'
     +'<button class="wbtn" onclick="wTpl()">存成模板</button>'
     +'<button class="wbtn" onclick="wFav()">'+(d.fav?'取消收藏':'收藏')+'</button>'
@@ -2376,6 +2555,220 @@ window.sideOpenTask=function(ts){
 
 renderTpls();
 renderWallAll();
+})();
+</script>
+
+
+<script>
+/* ===== 5.1 剪辑 / 去水印 ===== */
+(function(){
+function $(i){return document.getElementById(i)}
+var CV={src:'',kind:'',dur:0,w:0,h:0,segs:[],tab:'clip',rect:null,drag:null,info:null,busy:false};
+
+function fmt(t){t=Math.max(0,t||0);var m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
+
+function segRows(){
+  var box=$('clsegs');if(!box)return;
+  if(!CV.segs.length)CV.segs=[{s:0,e:CV.dur||0}];
+  box.innerHTML='';
+  CV.segs.forEach(function(g,i){
+    var d=document.createElement('div');
+    d.className='clsegi';
+    d.innerHTML='<div class="hd"><b>第 '+(i+1)+' 段</b>'
+      +(CV.segs.length>1?'<button class="clmini" onclick="clipDelSeg('+i+')">删这段</button>':'')
+      +'</div>'
+      +'<div class="clrow" style="margin:0">'
+      +'<label>起</label><input type="number" step="0.1" min="0" value="'+(+g.s).toFixed(1)+'" onchange="clipSet('+i+',\'s\',this.value)">'
+      +'<label>止</label><input type="number" step="0.1" min="0" value="'+(+g.e).toFixed(1)+'" onchange="clipSet('+i+',\'e\',this.value)">'
+      +'<button class="clmini" onclick="clipTake('+i+',\'s\')">取当前</button>'
+      +'<button class="clmini" onclick="clipTake('+i+',\'e\')">取当前</button>'
+      +'</div>';
+    box.appendChild(d);
+  });
+  var sum=CV.segs.reduce(function(a,g){return a+Math.max(0,(+g.e)-(+g.s))},0);
+  var inf=$('clinfo');
+  if(inf)inf.textContent='时长 '+fmt(CV.dur)+' · '+CV.w+'×'+CV.h+' · 输出 '+fmt(sum);
+}
+
+window.clipSet=function(i,k,v){
+  var n=parseFloat(v);if(isNaN(n))n=0;
+  n=Math.max(0,Math.min(CV.dur||9999,n));
+  CV.segs[i][k]=n;
+  if(k==='s'&&CV.segs[i].e<n)CV.segs[i].e=n;
+  segRows();
+};
+window.clipTake=function(i,k){
+  var v=$('clmedia').querySelector('video');
+  var t=v?v.currentTime:0;
+  clipSet(i,k,t);
+};
+window.clipDelSeg=function(i){CV.segs.splice(i,1);if(!CV.segs.length)CV.segs=[{s:0,e:CV.dur||0}];segRows()};
+window.clipAddSeg=function(){
+  var last=CV.segs[CV.segs.length-1]||{e:0};
+  var st=Math.min(CV.dur||0,(+last.e||0));
+  CV.segs.push({s:st,e:Math.min(CV.dur||0,st+5)});
+  segRows();
+};
+
+window.clipTab=function(t){
+  CV.tab=t;
+  $('cltab-clip').classList.toggle('on',t==='clip');
+  $('cltab-dw').classList.toggle('on',t==='dw');
+  $('clSecClip').classList.toggle('hide',t!=='clip');
+  $('clSecDW').classList.toggle('hide',t!=='dw');
+  $('clmask').style.display=t==='dw'?'block':'none';
+  $('clrect').style.display=(t==='dw'&&CV.rect)?'block':'none';
+  var go=$('clgo');if(go)go.textContent=t==='dw'?'开始去水印':'开始剪';
+};
+
+window.clipOpen=function(kind,ts){
+  var d=histLoad(kind).filter(function(x){return x.ts===ts})[0];
+  if(!d)return;
+  var src=d.local||d.url||'';
+  CV={src:src,kind:kind,dur:0,w:0,h:0,segs:[],tab:'clip',rect:null,drag:null,busy:false};
+  $('cltitle').textContent='剪辑台';
+  $('clmedia').innerHTML='<video src="'+src.replace(/"/g,'&quot;')+'" controls playsinline></video>';
+  $('clrect').style.display='none';
+  $('clprog').style.width='0';
+  $('clmsg').className='clmsg';$('clmsg').textContent='选好范围再点开始';
+  clipTab('clip');
+  $('clip').classList.add('on');
+  var v=$('clmedia').querySelector('video');
+  v.preload='auto';
+  v.onloadedmetadata=function(){
+    CV.dur=v.duration||0;CV.w=v.videoWidth;CV.h=v.videoHeight;
+    if(!isFinite(CV.dur))CV.dur=0;
+    CV.segs=[{s:0,e:CV.dur}];
+    segRows();
+    try{v.currentTime=Math.min(0.2,CV.dur/2)}catch(e){}
+  };
+  v.onerror=function(){
+    $('clinfo').textContent='读不出来（云端链接可能过期，先下载到本机）';
+  };
+};
+
+window.dwOpen=function(kind,ts){
+  var d=histLoad(kind).filter(function(x){return x.ts===ts})[0];
+  if(!d)return;
+  var src=d.local||d.url||'';
+  CV={src:src,kind:kind,dur:0,w:0,h:0,segs:[],tab:'dw',rect:null,drag:null,busy:false};
+  $('cltitle').textContent=kind==='vid'?'视频去水印':'图片去水印';
+  $('clmedia').innerHTML=kind==='vid'
+    ? '<video src="'+src.replace(/"/g,'&quot;')+'" controls playsinline></video>'
+    : '<img src="'+src.replace(/"/g,'&quot;')+'">';
+  $('clrect').style.display='none';
+  $('clrectV').textContent='在画面上拖一个框，把水印圈进去';
+  $('clprog').style.width='0';
+  $('clmsg').className='clmsg';$('clmsg').textContent='框住水印再点开始';
+  clipTab('dw');
+  $('clip').classList.add('on');
+  if(kind==='vid'){
+    var v=$('clmedia').querySelector('video');
+    v.onloadedmetadata=function(){CV.dur=v.duration||0;CV.w=v.videoWidth;CV.h=v.videoHeight};
+  }else{
+    var im=$('clmedia').querySelector('img');
+    var f=function(){CV.w=im.naturalWidth;CV.h=im.naturalHeight};
+    if(im.complete)f();else im.onload=f;
+  }
+};
+
+window.clipClose=function(){
+  var v=$('clmedia').querySelector('video');if(v){try{v.pause()}catch(e){}}
+  $('clip').classList.remove('on');
+};
+
+window.dwClear=function(){CV.rect=null;$('clrect').style.display='none';$('clrectV').textContent='在画面上拖一个框，把水印圈进去'};
+
+/* 拖框 */
+(function(){
+  var mask=null;
+  function pct(e){
+    var r=$('clprev').getBoundingClientRect();
+    var x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    var y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+    return {x:x,y:y};
+  }
+  function paint(){
+    if(!CV.rect)return;
+    var r=$('clrect');
+    r.style.left=(CV.rect.x*100)+'%';r.style.top=(CV.rect.y*100)+'%';
+    r.style.width=(CV.rect.w*100)+'%';r.style.height=(CV.rect.h*100)+'%';
+    r.style.display='block';
+    var px={x:Math.round(CV.rect.x*(CV.w||1)),y:Math.round(CV.rect.y*(CV.h||1)),
+      w:Math.round(CV.rect.w*(CV.w||1)),h:Math.round(CV.rect.h*(CV.h||1))};
+    $('clrectT').textContent=px.w+'×'+px.h;
+    $('clrectV').textContent='框 '+px.w+'×'+px.h+' 像素';
+  }
+  document.addEventListener('mousedown',function(e){
+    mask=$('clmask');
+    if(!mask||CV.tab!=='dw'||!$('clip').classList.contains('on'))return;
+    if(e.target!==mask&&!(mask.contains(e.target)))return;
+    CV.drag=pct(e);CV.rect={x:CV.drag.x,y:CV.drag.y,w:0,h:0};
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove',function(e){
+    if(!CV.drag)return;
+    var p=pct(e);
+    CV.rect={x:Math.min(CV.drag.x,p.x),y:Math.min(CV.drag.y,p.y),
+      w:Math.abs(p.x-CV.drag.x),h:Math.abs(p.y-CV.drag.y)};
+    paint();
+  });
+  document.addEventListener('mouseup',function(){
+    if(!CV.drag)return;
+    CV.drag=null;
+    if(!CV.rect||CV.rect.w<0.01||CV.rect.h<0.01){CV.rect=null;$('clrect').style.display='none';return}
+    paint();
+  });
+})();
+
+window.clipCancel=function(){
+  if(!CV.busy)return;
+  if(window.agnesIPC&&agnesIPC.cancel)agnesIPC.cancel().then(function(){tip('已中止')});
+};
+
+window.clipGo=function(){
+  if(CV.busy)return;
+  if(!window.agnesIPC||!agnesIPC.clip){tip('剪辑是电脑版独占，手机上做不了');return}
+  var msg=$('clmsg'),prog=$('clprog'),go=$('clgo');
+  var task,extra={};
+  if(CV.tab==='clip'){
+    var segs=CV.segs.map(function(g){return {s:+(+g.s).toFixed(2),e:+(+g.e).toFixed(2)}}).filter(function(g){return g.e>g.s});
+    if(!segs.length){msg.className='clmsg err';msg.textContent='没有有效片段';return}
+    task='clip';extra={src:CV.src,segs:segs,scale:$('clscale').value};
+  }else{
+    if(!CV.rect||CV.rect.w<0.02||CV.rect.h<0.02){msg.className='clmsg err';msg.textContent='先在画面上框住水印';return}
+    if(!CV.w){msg.className='clmsg err';msg.textContent='画面还没读出来，等一下';return}
+    task='delogo';extra={src:CV.src,x:CV.rect.x,y:CV.rect.y,w:CV.rect.w,h:CV.rect.h,pad:+($('clpad').value||0)};
+  }
+  CV.busy=true;go.disabled=true;go.textContent='处理中…';
+  msg.className='clmsg';msg.textContent='正在跑，别关窗口';
+  prog.style.width='0';
+  var fn=task==='clip'?agnesIPC.clip:agnesIPC.delogo;
+  fn(extra).then(function(r){
+    CV.busy=false;go.disabled=false;go.textContent=task==='clip'?'开始剪':'开始去水印';
+    prog.style.width='100%';
+    if(r&&r.ok){
+      msg.className='clmsg ok';
+      msg.innerHTML='做好了：'+String(r.path||'').split(/[\\/]/).pop()+' <button class="clmini" onclick="clipReveal(\''+String(r.path||'').replace(/\\/g,'\\\\')+'\')">打开所在文件夹</button>';
+      tip('剪辑完成');
+    }else{
+      msg.className='clmsg err';
+      msg.textContent='失败：'+((r&&r.err)||'未知原因');
+    }
+  }).catch(function(){
+    CV.busy=false;go.disabled=false;msg.className='clmsg err';msg.textContent='出错了';
+  });
+};
+
+window.clipReveal=function(p){
+  if(window.agnesIPC&&agnesIPC.reveal)agnesIPC.reveal(p);
+};
+
+if(window.agnesIPC&&agnesIPC.onProg){
+  agnesIPC.onProg(function(v){
+    var b=$('clprog');if(b)b.style.width=v+'%';
+  });
+}
 })();
 </script>
 
